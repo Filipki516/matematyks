@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Cards</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#0b1b52;
+    color:white;
+}
+
+.screen{
+    display:none;
+    padding:20px;
+}
+
+.active{
+    display:block;
+}
+
+.center{
+    text-align:center;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    width:250px;
+}
+
+button{
+    padding:10px 20px;
+    cursor:pointer;
+}
+
+.nav{
+    display:flex;
+    background:#08123a;
+}
+
+.nav button{
+    flex:1;
+    border:none;
+    background:#08123a;
+    color:white;
+    font-size:16px;
+}
+
+.nav button:hover{
+    background:#14236b;
+}
+
+.pack{
+    width:180px;
+    height:240px;
+    background:orange;
+    border-radius:15px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:90px;
+    cursor:pointer;
+    user-select:none;
+}
+
+.card{
+    background:white;
+    color:black;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+
+#message{
+    color:gold;
+    font-weight:bold;
+}
+
+.tradeUser{
+    background:#16296e;
+    margin:10px;
+    padding:10px;
+    border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- REJESTRACJA -->
+<div id="register" class="screen active center">
+    <h1>Rejestracja</h1>
+
+    <input id="regUser" placeholder="Login 3-50 znaków"><br>
+    <input id="regPass" type="password" placeholder="Hasło"><br>
+
+    <button onclick="register()">Zarejestruj</button>
+
+    <p id="regInfo"></p>
+</div>
+
+<!-- LOGOWANIE -->
+<div id="login" class="screen center">
+    <h1>Logowanie</h1>
+
+    <input id="loginUser" placeholder="Login"><br>
+    <input id="loginPass" type="password" placeholder="Hasło"><br>
+
+    <button onclick="login()">Zaloguj się</button>
+
+    <p id="loginInfo"></p>
+</div>
+
+<!-- GRA -->
+<div id="game" class="screen">
+
+    <div class="nav">
+        <button onclick="showTab('home')">Gra</button>
+        <button onclick="showTab('equations')">Równania</button>
+        <button onclick="showTab('trade')">Trade</button>
+    </div>
+
+    <div id="home">
+        <h2>Witaj!</h2>
+
+        <p>
+            Na start możesz odebrać darmową paczkę kart.
+            Naciśnij na paczkę aby odebrać.
+        </p>
+
+        <div class="pack" onclick="openPack()">?</div>
+
+        <div id="animation"></div>
+
+        <div id="cardArea"></div>
+
+        <h3>Punkty: <span id="points">0</span></h3>
+        <h3>Poziom: <span id="level">1</span></h3>
+
+        <p id="message"></p>
+    </div>
+
+    <div id="equations" style="display:none">
+        <h2>Rozwiązane równania</h2>
+        <ul id="equationList"></ul>
+    </div>
+
+    <div id="trade" style="display:none">
+        <h2>Online</h2>
+
+        <div class="tradeUser">Kamil123 - online</div>
+        <div class="tradeUser">MathMaster - online</div>
+        <div class="tradeUser">ProPlayer - online</div>
+
+        <p>
+            W pełnej wersji tutaj byłby handel kartami
+            między prawdziwymi użytkownikami online.
+        </p>
+    </div>
+
+</div>
+
+<script>
+
+let savedUser="";
+let savedPass="";
+
+let points=0;
+let firstPoint=false;
+
+let solved=[];
+
+function register(){
+
+    let user=document.getElementById("regUser").value;
+    let pass=document.getElementById("regPass").value;
+
+    if(user.length<3 || user.length>50){
+        document.getElementById("regInfo").innerText=
+        "Login musi mieć od 3 do 50 znaków.";
+        return;
+    }
+
+    if(pass.length<3){
+        document.getElementById("regInfo").innerText=
+        "Hasło za krótkie.";
+        return;
+    }
+
+    savedUser=user;
+    savedPass=pass;
+
+    document.getElementById("register").classList.remove("active");
+    document.getElementById("login").classList.add("active");
+}
+
+function login(){
+
+    let u=document.getElementById("loginUser").value;
+    let p=document.getElementById("loginPass").value;
+
+    if(u===savedUser && p===savedPass){
+
+        document.getElementById("login").classList.remove("active");
+        document.getElementById("game").classList.add("active");
+
+    }else{
+        document.getElementById("loginInfo").innerText=
+        "Nieprawidłowe dane.";
+    }
+}
+
+function showTab(tab){
+
+    document.getElementById("home").style.display="none";
+    document.getElementById("equations").style.display="none";
+    document.getElementById("trade").style.display="none";
+
+    document.getElementById(tab).style.display="block";
+}
+
+function level(){
+    return Math.floor(points/5)+1;
+}
+
+function openPack(){
+
+    let anim=document.getElementById("animation");
+
+    let frames=["🎁","✨","🎁","✨","🎁"];
+
+    let i=0;
+
+    let interval=setInterval(()=>{
+
+        anim.innerHTML="<h2>"+frames[i]+"</h2>";
+
+        i++;
+
+        if(i>=frames.length){
+
+            clearInterval(interval);
+
+            generateCard();
+        }
+
+    },300);
+}
+
+function generateCard(){
+
+    let lvl=level();
+
+    let max=10+(lvl*5);
+
+    let a=Math.floor(Math.random()*max)+1;
+    let b=Math.floor(Math.random()*max)+1;
+
+    let answer=a+b;
+
+    document.getElementById("cardArea").innerHTML=`
+
+    <div class="card">
+
+        <h2>Karta Równania</h2>
+
+        <h1>${a} + ${b}</h1>
+
+        <input id="answerInput" placeholder="Wynik">
+
+        <button onclick="checkAnswer(${answer}, '${a} + ${b}')">
+        Sprawdź
+        </button>
+
+    </div>
+    `;
+}
+
+function checkAnswer(correct,equation){
+
+    let userAns=
+    Number(document.getElementById("answerInput").value);
+
+    if(userAns===correct){
+
+        points++;
+
+        solved.push(equation);
+
+        document.getElementById("points").innerText=points;
+        document.getElementById("level").innerText=level();
+
+        let li=document.createElement("li");
+        li.innerText=equation;
+        document.getElementById("equationList").appendChild(li);
+
+        if(!firstPoint){
+
+            firstPoint=true;
+
+            document.getElementById("message").innerText=
+            "Zdobyłeś pierwszy punkt!";
+        }else{
+
+            document.getElementById("message").innerText=
+            "Dobrze!";
+        }
+
+    }else{
+
+        document.getElementById("message").innerText=
+        "Zła odpowiedź.";
+    }
+}
+
+</script>
+
+</body>
+</html>
